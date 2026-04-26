@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudData Inc — AI Products · SaaS · Web · Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #020408;
+  --deep: #060D16;
+  --surface: #0B1420;
+  --surface2: #0F1D2E;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(99,210,255,0.15);
+  --cyan: #63D2FF;
+  --cyan2: #00B4E6;
+  --violet: #7B5EFF;
+  --violet2: #A78BFA;
+  --green: #00E5A0;
+  --white: #F0F4FF;
+  --muted: rgba(240,244,255,0.4);
+  --muted2: rgba(240,244,255,0.18);
+  --glow-cyan: 0 0 60px rgba(99,210,255,0.12);
+  --glow-violet: 0 0 60px rgba(123,94,255,0.12);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--black);
+  color:var(--white);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ── CUSTOM CURSOR ── */
+.cursor{
+  position:fixed;width:10px;height:10px;
+  background:var(--cyan);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:width 0.2s,height 0.2s,background 0.2s;
+  mix-blend-mode:screen;
+}
+.cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(99,210,255,0.4);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:all 0.12s ease;
+}
+body:has(a:hover) .cursor{width:16px;height:16px;background:var(--violet2);}
+body:has(a:hover) .cursor-ring{width:48px;height:48px;border-color:rgba(123,94,255,0.5);}
+
+/* ── NOISE OVERLAY ── */
+body::after{
+  content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  opacity:0.03;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px;
+}
+
+/* ── GRID LINES ── */
+.grid-overlay{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(99,210,255,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(99,210,255,0.03) 1px,transparent 1px);
+  background-size:80px 80px;
+}
+
+/* ── TOP BAR ── */
+.topbar{
+  position:relative;z-index:50;
+  background:rgba(6,13,22,0.95);
+  border-bottom:1px solid var(--border);
+  padding:9px 72px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;color:var(--muted);
+  letter-spacing:0.05em;
+}
+.topbar-left{display:flex;align-items:center;gap:6px;}
+.topbar-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,229,160,0.4)}50%{opacity:0.8;box-shadow:0 0 0 6px rgba(0,229,160,0)}}
+.topbar a{color:var(--cyan);text-decoration:none;}
+.topbar a:hover{color:white;}
+.topbar-right{display:flex;gap:28px;}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(2,4,8,0.85);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+  padding:0 72px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:72px;
+}
+.logo{
+  font-family:'Syne',sans-serif;
+  font-size:1.35rem;font-weight:800;
+  color:white;text-decoration:none;
+  display:flex;align-items:center;gap:12px;
+  letter-spacing:-0.02em;
+}
+.logo-mark{
+  width:34px;height:34px;
+  background:linear-gradient(135deg,var(--violet),var(--cyan));
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.8rem;font-weight:800;color:white;
+  position:relative;overflow:hidden;
+}
+.logo-mark::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,0.2));
+}
+.logo span{
+  background:linear-gradient(90deg,var(--cyan),var(--violet2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.nav-links{list-style:none;display:flex;align-items:center;gap:0;}
+.nav-links a{
+  display:block;padding:0 18px;line-height:72px;
+  color:var(--muted);text-decoration:none;
+  font-size:0.82rem;font-weight:400;
+  letter-spacing:0.03em;
+  transition:color 0.2s;
+}
+.nav-links a:hover{color:white;}
+.nav-links li{position:relative;}
+.nav-links li:hover .dropdown{display:block;}
+.dropdown{
+  display:none;position:absolute;top:100%;left:0;
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-top:1px solid var(--cyan);
+  min-width:230px;padding:8px 0;
+  box-shadow:0 24px 60px rgba(0,0,0,0.6),var(--glow-cyan);
+}
+.dropdown a{
+  line-height:1;padding:12px 20px;
+  font-size:0.78rem;color:var(--muted);
+  border-bottom:1px solid var(--border);
+  letter-spacing:0;
+}
+.dropdown a:last-child{border-bottom:none;}
+.dropdown a:hover{color:var(--cyan);background:rgba(99,210,255,0.04);}
+.nav-cta{
+  margin-left:12px;
+  background:linear-gradient(135deg,var(--violet),var(--cyan2));
+  color:white !important;
+  padding:10px 22px !important;
+  line-height:1 !important;height:auto;
+  font-weight:500 !important;border-radius:6px;
+  letter-spacing:0.04em !important;
+  font-size:0.8rem !important;
+  transition:opacity 0.2s,transform 0.2s !important;
+  box-shadow:0 4px 24px rgba(123,94,255,0.3);
+}
+.nav-cta:hover{opacity:0.88;transform:translateY(-1px) !important;color:white !important;}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;
+  position:relative;
+  display:flex;align-items:center;
+  overflow:hidden;
+  background:var(--black);
+}
+.hero-mesh{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 70% at 15% 50%,rgba(123,94,255,0.12) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 60% at 85% 30%,rgba(99,210,255,0.1) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 90%,rgba(0,229,160,0.05) 0%,transparent 60%);
+}
+.hero-orb{
+  position:absolute;
+  border-radius:50%;filter:blur(80px);pointer-events:none;
+}
+.orb1{width:500px;height:500px;background:rgba(123,94,255,0.15);top:-100px;right:100px;animation:drift 12s ease-in-out infinite;}
+.orb2{width:400px;height:400px;background:rgba(99,210,255,0.1);bottom:0;right:300px;animation:drift 16s ease-in-out infinite reverse;}
+.orb3{width:300px;height:300px;background:rgba(0,229,160,0.07);top:30%;left:60%;animation:drift 14s ease-in-out infinite 2s;}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-20px) scale(1.05)}}
+
+/* Floating tech card */
+.hero-tech-card{
+  position:absolute;right:72px;top:50%;transform:translateY(-50%);
+  width:400px;
+  background:rgba(11,20,32,0.8);
+  border:1px solid var(--border2);
+  border-radius:16px;
+  padding:32px;
+  backdrop-filter:blur(20px);
+  box-shadow:0 40px 100px rgba(0,0,0,0.5),var(--glow-cyan);
+  animation:cardFloat 6s ease-in-out infinite;
+}
+@keyframes cardFloat{0%,100%{transform:translateY(-50%) translateY(0)}50%{transform:translateY(-50%) translateY(-12px)}}
+.tc-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:24px;
+  padding-bottom:16px;
+  border-bottom:1px solid var(--border);
+}
+.tc-dots{display:flex;gap:6px;}
+.tc-dot{width:10px;height:10px;border-radius:50%;}
+.tc-title{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--muted);}
+.tc-metric{
+  margin-bottom:20px;
+  background:rgba(99,210,255,0.04);
+  border:1px solid rgba(99,210,255,0.1);
+  border-radius:10px;padding:16px;
+}
+.tc-metric-label{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.1em;}
+.tc-metric-val{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;background:linear-gradient(90deg,var(--cyan),var(--violet2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tc-bar{height:4px;background:var(--border);border-radius:2px;margin-top:10px;overflow:hidden;}
+.tc-bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--cyan),var(--violet));animation:fillBar 2.5s ease both;}
+@keyframes fillBar{from{width:0}to{width:var(--w)}}
+.tc-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;}
+.tc-tag{
+  background:rgba(123,94,255,0.12);
+  border:1px solid rgba(123,94,255,0.2);
+  color:var(--violet2);
+  padding:5px 12px;border-radius:20px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;letter-spacing:0.05em;
+}
+
+.hero-content{
+  position:relative;z-index:5;
+  max-width:680px;padding:0 72px;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(99,210,255,0.06);
+  border:1px solid rgba(99,210,255,0.2);
+  border-radius:30px;
+  padding:8px 18px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;color:var(--cyan);
+  letter-spacing:0.06em;
+  margin-bottom:36px;
+}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(3rem,5.5vw,5rem);
+  font-weight:800;line-height:1.0;
+  letter-spacing:-0.03em;
+  margin-bottom:28px;
+}
+.hero h1 .line1{display:block;color:white;}
+.hero h1 .line2{
+  display:block;
+  background:linear-gradient(90deg,var(--cyan),var(--violet2),var(--green));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  background-size:200%;
+  animation:gradShift 4s ease-in-out infinite;
+}
+@keyframes gradShift{0%,100%{background-position:0%}50%{background-position:100%}}
+.hero h1 .line3{display:block;color:rgba(240,244,255,0.55);font-weight:600;}
+.hero-sub{
+  font-size:1rem;color:var(--muted);line-height:1.75;
+  max-width:500px;margin-bottom:48px;font-weight:300;
+}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:56px;}
+.btn-gradient{
+  background:linear-gradient(135deg,var(--violet),var(--cyan2));
+  color:white;border:none;
+  padding:15px 32px;
+  font-family:'Syne',sans-serif;
+  font-size:0.85rem;font-weight:600;
+  letter-spacing:0.04em;cursor:pointer;
+  text-decoration:none;display:inline-block;
+  border-radius:8px;
+  transition:all 0.25s;
+  box-shadow:0 8px 32px rgba(123,94,255,0.3);
+  position:relative;overflow:hidden;
+}
+.btn-gradient::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,0.15));
+  pointer-events:none;
+}
+.btn-gradient:hover{transform:translateY(-2px);box-shadow:0 16px 48px rgba(123,94,255,0.45);}
+.btn-ghost{
+  background:transparent;
+  color:var(--white);border:1px solid var(--border2);
+  padding:14px 32px;
+  font-family:'Syne',sans-serif;
+  font-size:0.85rem;font-weight:500;
+  cursor:pointer;text-decoration:none;display:inline-block;
+  border-radius:8px;transition:all 0.25s;letter-spacing:0.04em;
+}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 24px rgba(99,210,255,0.1);}
+.hero-stack{display:flex;align-items:center;gap:16px;}
+.stack-label{font-size:0.75rem;color:var(--muted2);font-family:'JetBrains Mono',monospace;}
+.stack-icons{display:flex;gap:10px;}
+.stack-icon{
+  width:34px;height:34px;border-radius:8px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.75rem;font-weight:700;color:var(--muted);
+  font-family:'JetBrains Mono',monospace;
+  transition:all 0.2s;
+}
+.stack-icon:hover{border-color:var(--cyan);color:var(--cyan);}
+
+/* ── STATS RIBBON ── */
+.stats-ribbon{
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  padding:0 72px;
+  display:flex;
+}
+.sr-stat{
+  flex:1;padding:32px 28px;
+  border-right:1px solid var(--border);
+  display:flex;align-items:center;gap:18px;
+}
+.sr-stat:last-child{border-right:none;}
+.sr-num{
+  font-family:'Syne',sans-serif;font-size:2.4rem;font-weight:800;
+  background:linear-gradient(135deg,var(--cyan),var(--violet2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;line-height:1;
+}
+.sr-label{font-size:0.78rem;color:var(--muted);line-height:1.5;}
+.sr-icon{
+  width:44px;height:44px;border-radius:10px;
+  background:rgba(99,210,255,0.06);
+  border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.sr-icon svg{width:20px;height:20px;stroke:var(--cyan);fill:none;stroke-width:1.8;}
+
+/* ── SECTIONS ── */
+section{position:relative;z-index:2;}
+.section-wrap{max-width:1280px;margin:0 auto;padding:0 72px;}
+
+.sec-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--cyan);
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:18px;
+}
+.sec-eyebrow::before{content:'//';color:var(--violet);margin-right:4px;}
+
+/* ── SERVICES ── */
+.services-section{padding:110px 0;background:var(--black);}
+.services-head{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  flex-wrap:wrap;gap:24px;margin-bottom:64px;
+}
+.services-head h2{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(2.2rem,3.5vw,3.2rem);
+  font-weight:800;color:white;
+  letter-spacing:-0.03em;line-height:1.1;
+}
+.services-head h2 em{
+  font-style:italic;font-weight:400;
+  background:linear-gradient(90deg,var(--cyan),var(--violet2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.services-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--border);
+  border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;
+}
+.svc-card{
+  background:var(--deep);
+  padding:44px 36px;
+  position:relative;overflow:hidden;
+  transition:all 0.35s;
+  cursor:default;
+}
+.svc-card::before{
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(123,94,255,0.05),rgba(99,210,255,0.05));
+  opacity:0;transition:opacity 0.35s;
+}
+.svc-card::after{
+  content:'';
+  position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--violet),var(--cyan));
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.4s;
+}
+.svc-card:hover::before{opacity:1;}
+.svc-card:hover::after{transform:scaleX(1);}
+.svc-card:hover{background:var(--surface);}
+.svc-card:hover .svc-icon{border-color:rgba(99,210,255,0.4);background:rgba(99,210,255,0.08);}
+.svc-num{
+  position:absolute;top:28px;right:28px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:3.5rem;font-weight:300;
+  color:rgba(255,255,255,0.03);line-height:1;
+}
+.svc-icon{
+  width:52px;height:52px;
+  border-radius:12px;
+  background:rgba(123,94,255,0.08);
+  border:1px solid rgba(123,94,255,0.2);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:28px;transition:all 0.3s;
+}
+.svc-icon svg{width:24px;height:24px;stroke:var(--violet2);fill:none;stroke-width:1.8;}
+.svc-card h3{
+  font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:700;
+  color:white;margin-bottom:12px;letter-spacing:-0.02em;
+}
+.svc-card p{font-size:0.83rem;color:var(--muted);line-height:1.75;margin-bottom:24px;}
+.svc-tags{display:flex;flex-wrap:wrap;gap:7px;}
+.svc-tag{
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);
+  color:var(--muted2);
+  padding:4px 10px;border-radius:4px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.62rem;letter-spacing:0.04em;
+}
+.svc-card:hover .svc-tag{border-color:rgba(99,210,255,0.15);color:rgba(99,210,255,0.6);}
+
+/* Featured service */
+.svc-card.featured{
+  background:linear-gradient(135deg,rgba(123,94,255,0.12),rgba(99,210,255,0.06));
+  border:1px solid rgba(123,94,255,0.2);
+}
+.svc-card.featured .svc-icon{background:rgba(123,94,255,0.15);border-color:rgba(123,94,255,0.4);}
+
+/* ── AI PRODUCTS SHOWCASE ── */
+.products-section{padding:110px 0;background:var(--deep);}
+.products-inner{max-width:1280px;margin:0 auto;padding:0 72px;}
+.products-head{text-align:center;margin-bottom:80px;}
+.products-head h2{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(2.2rem,3.5vw,3.2rem);font-weight:800;
+  letter-spacing:-0.03em;color:white;margin-bottom:16px;
+}
+.products-head h2 em{
+  background:linear-gradient(90deg,var(--green),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  font-style:italic;font-weight:400;
+}
+.products-head p{font-size:0.93rem;color:var(--muted);max-width:520px;margin:0 auto;line-height:1.75;}
+
+.products-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.prod-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;padding:48px 40px;
+  position:relative;overflow:hidden;
+  transition:all 0.35s;
+}
+.prod-card:hover{
+  border-color:var(--border2);
+  transform:translateY(-6px);
+  box-shadow:0 32px 80px rgba(0,0,0,0.4),var(--glow-cyan);
+}
+.prod-card.large{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+.prod-glow{
+  position:absolute;width:300px;height:300px;
+  border-radius:50%;filter:blur(80px);pointer-events:none;
+  top:-100px;right:-100px;opacity:0.6;
+}
+.prod-card:nth-child(1) .prod-glow{background:rgba(123,94,255,0.15);}
+.prod-card:nth-child(2) .prod-glow{background:rgba(99,210,255,0.1);}
+.prod-card:nth-child(3) .prod-glow{background:rgba(0,229,160,0.1);}
+.prod-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--green);margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.prod-eyebrow::before{content:'▸';}
+.prod-card h3{
+  font-family:'Syne',sans-serif;
+  font-size:1.65rem;font-weight:700;
+  color:white;margin-bottom:14px;letter-spacing:-0.02em;
+}
+.prod-card p{font-size:0.86rem;color:var(--muted);line-height:1.8;margin-bottom:28px;}
+.prod-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:32px;}
+.prod-features li{
+  font-size:0.82rem;color:var(--muted);
+  display:flex;align-items:center;gap:10px;
+}
+.prod-features li::before{
+  content:'';width:18px;height:1px;background:linear-gradient(90deg,var(--cyan),var(--violet));flex-shrink:0;
+}
+.prod-visual{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:12px;padding:28px;
+  font-family:'JetBrains Mono',monospace;font-size:0.72rem;
+  color:var(--muted2);line-height:1.9;
+}
+.pv-line{padding:2px 0;}
+.pv-line .kw{color:var(--violet2);}
+.pv-line .fn{color:var(--cyan);}
+.pv-line .str{color:var(--green);}
+.pv-line .cm{color:rgba(240,244,255,0.2);}
+.pv-cursor{display:inline-block;width:8px;height:14px;background:var(--cyan);vertical-align:middle;animation:blink 1s step-end infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* Agent dashboard card */
+.agent-dash{padding:0;}
+.ad-header{
+  padding:20px 24px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.ad-title{font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--muted);}
+.ad-status{display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--green);}
+.ad-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+.ad-body{padding:24px;}
+.agent-row{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 0;border-bottom:1px solid var(--border);
+}
+.agent-row:last-child{border-bottom:none;}
+.agent-av{
+  width:36px;height:36px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.7rem;font-weight:700;flex-shrink:0;
+  font-family:'JetBrains Mono',monospace;
+}
+.agent-info{flex:1;}
+.agent-name{font-size:0.8rem;color:white;font-weight:500;margin-bottom:2px;}
+.agent-task{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted2);}
+.agent-badge{
+  padding:3px 10px;border-radius:20px;
+  font-family:'JetBrains Mono',monospace;font-size:0.62rem;
+}
+
+/* ── PROCESS / HOW WE WORK ── */
+.process-section{padding:110px 0;background:var(--black);}
+.process-wrap{max-width:1280px;margin:0 auto;padding:0 72px;}
+.process-head{text-align:center;margin-bottom:72px;}
+.process-head h2{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(2.2rem,3.5vw,3rem);font-weight:800;
+  letter-spacing:-0.03em;color:white;
+}
+.process-head h2 em{
+  background:linear-gradient(90deg,var(--violet2),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  font-style:italic;
+}
+.process-timeline{display:grid;grid-template-columns:repeat(5,1fr);position:relative;}
+.process-timeline::before{
+  content:'';
+  position:absolute;top:28px;left:10%;right:10%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--violet),var(--cyan),transparent);
+  opacity:0.3;
+}
+.pt-step{padding:0 12px;text-align:center;}
+.pt-num{
+  width:56px;height:56px;border-radius:50%;
+  background:var(--surface2);
+  border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;
+  color:var(--cyan);margin:0 auto 24px;
+  position:relative;z-index:1;
+  transition:all 0.3s;
+}
+.pt-step:hover .pt-num{
+  background:linear-gradient(135deg,var(--violet),var(--cyan));
+  color:white;border-color:transparent;
+  box-shadow:0 0 30px rgba(99,210,255,0.3);
+}
+.pt-step h4{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;color:white;margin-bottom:10px;}
+.pt-step p{font-size:0.78rem;color:var(--muted);line-height:1.65;}
+
+/* ── WHY CLOUDDATA ── */
+.why-section{padding:110px 0;background:var(--deep);}
+.why-inner{max-width:1280px;margin:0 auto;padding:0 72px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.why-left h2{font-family:'Syne',sans-serif;font-size:clamp(2rem,3vw,2.8rem);font-weight:800;letter-spacing:-0.03em;color:white;margin-bottom:20px;line-height:1.15;}
+.why-left h2 em{background:linear-gradient(90deg,var(--cyan),var(--violet2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-style:italic;}
+.why-left p{font-size:0.9rem;color:var(--muted);line-height:1.8;margin-bottom:36px;}
+.why-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.why-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;padding:24px 22px;
+  transition:all 0.3s;
+}
+.why-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:var(--glow-cyan);}
+.wc-icon{
+  width:38px;height:38px;border-radius:8px;
+  background:rgba(99,210,255,0.06);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;margin-bottom:14px;
+}
+.wc-icon svg{width:18px;height:18px;stroke:var(--cyan);fill:none;stroke-width:2;}
+.why-card h4{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;color:white;margin-bottom:6px;}
+.why-card p{font-size:0.78rem;color:var(--muted);line-height:1.6;}
+
+/* Tech stack showcase */
+.tech-stack-grid{display:flex;flex-direction:column;gap:16px;}
+.ts-group{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;}
+.ts-label{font-family:'JetBrains Mono',monospace;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted2);margin-bottom:14px;}
+.ts-items{display:flex;flex-wrap:wrap;gap:8px;}
+.ts-item{
+  background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  color:var(--muted);padding:6px 14px;border-radius:6px;
+  font-family:'JetBrains Mono',monospace;font-size:0.7rem;
+  transition:all 0.2s;
+}
+.ts-item:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(99,210,255,0.05);}
+
+/* ── TESTIMONIALS ── */
+.testimonials{padding:110px 0;background:var(--black);}
+.test-wrap{max-width:1280px;margin:0 auto;padding:0 72px;}
+.test-head{margin-bottom:56px;}
+.test-head h2{font-family:'Syne',sans-serif;font-size:clamp(2rem,3vw,2.8rem);font-weight:800;letter-spacing:-0.03em;color:white;}
+.test-head h2 em{background:linear-gradient(90deg,var(--violet2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-style:italic;}
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.test-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:36px 32px;
+  position:relative;transition:all 0.3s;
+}
+.test-card:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 24px 60px rgba(0,0,0,0.3);}
+.test-quote{
+  font-family:'Syne',sans-serif;font-size:4rem;font-weight:800;
+  background:linear-gradient(135deg,var(--violet),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:0.5;margin-bottom:20px;
+}
+.test-card blockquote{font-size:0.86rem;color:var(--muted);line-height:1.8;font-style:italic;margin-bottom:28px;}
+.test-reviewer{display:flex;align-items:center;gap:14px;}
+.test-av{
+  width:44px;height:44px;border-radius:10px;
+  background:linear-gradient(135deg,var(--violet),var(--cyan));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:white;
+}
+.test-name{font-size:0.85rem;font-weight:600;color:white;margin-bottom:2px;}
+.test-role{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted2);}
+.stars{color:var(--cyan);font-size:0.8rem;margin-bottom:14px;}
+
+/* ── CTA BAND ── */
+.cta-band{
+  padding:80px 72px;
+  background:linear-gradient(135deg,rgba(123,94,255,0.15),rgba(99,210,255,0.08));
+  border-top:1px solid rgba(123,94,255,0.2);
+  border-bottom:1px solid rgba(99,210,255,0.1);
+  text-align:center;position:relative;overflow:hidden;
+}
+.cta-band::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 80% at 50% 50%,rgba(123,94,255,0.1) 0%,transparent 70%);
+}
+.cta-band h2{
+  font-family:'Syne',sans-serif;font-size:clamp(2rem,3.5vw,3rem);font-weight:800;
+  letter-spacing:-0.03em;color:white;margin-bottom:16px;
+  position:relative;z-index:1;
+}
+.cta-band h2 em{background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-style:italic;}
+.cta-band p{font-size:0.95rem;color:var(--muted);margin-bottom:40px;position:relative;z-index:1;}
+.cta-band-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1;}
+
+/* ── CONTACT ── */
+.contact-section{padding:110px 0;background:var(--deep);}
+.contact-inner{max-width:1280px;margin:0 auto;padding:0 72px;display:grid;grid-template-columns:1fr 1.1fr;gap:72px;}
+.contact-left h2{font-family:'Syne',sans-serif;font-size:clamp(2rem,3vw,2.6rem);font-weight:800;letter-spacing:-0.03em;color:white;margin-bottom:16px;}
+.contact-left h2 em{background:linear-gradient(90deg,var(--cyan),var(--violet2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-style:italic;}
+.contact-left>p{font-size:0.88rem;color:var(--muted);line-height:1.8;margin-bottom:48px;}
+.contact-items{display:flex;flex-direction:column;gap:0;}
+.ci{
+  padding:20px 0;border-bottom:1px solid var(--border);
+  display:flex;gap:18px;align-items:flex-start;
+}
+.ci:first-child{border-top:1px solid var(--border);}
+.ci-ico{
+  width:40px;height:40px;border-radius:10px;
+  background:rgba(99,210,255,0.06);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.ci-ico svg{width:18px;height:18px;stroke:var(--cyan);fill:none;stroke-width:1.8;}
+.ci-lbl{font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:5px;}
+.ci-val{font-size:0.87rem;color:rgba(240,244,255,0.65);line-height:1.6;}
+.ci-val a{color:rgba(240,244,255,0.65);text-decoration:none;}
+.ci-val a:hover{color:var(--cyan);}
+
+.contact-form{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:48px 42px;
+}
+.contact-form h3{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;color:white;margin-bottom:8px;}
+.contact-form .sub{font-size:0.82rem;color:var(--muted);margin-bottom:32px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.form-group{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;}
+.form-group label{font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted2);}
+.form-group input,.form-group select,.form-group textarea{
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);color:white;
+  padding:12px 16px;font-family:'Inter',sans-serif;font-size:0.87rem;
+  outline:none;transition:border-color 0.2s;width:100%;border-radius:8px;resize:none;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--cyan);}
+.form-group select option{background:var(--surface2);color:white;}
+.form-group textarea{height:110px;}
+.form-submit{
+  width:100%;background:linear-gradient(135deg,var(--violet),var(--cyan2));
+  border:none;color:white;padding:14px;
+  font-family:'Syne',sans-serif;font-size:0.88rem;font-weight:700;
+  cursor:pointer;border-radius:8px;letter-spacing:0.04em;
+  transition:all 0.25s;position:relative;overflow:hidden;
+}
+.form-submit:hover{opacity:0.88;transform:translateY(-1px);box-shadow:0 12px 40px rgba(123,94,255,0.35);}
+.form-submit::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,0.12));pointer-events:none;}
+.form-disclaimer{font-size:0.7rem;color:var(--muted2);margin-top:14px;text-align:center;line-height:1.6;}
+
+/* ── FOOTER ── */
+footer{background:#020408;border-top:1px solid var(--border);}
+.footer-top{max-width:1280px;margin:0 auto;padding:72px 72px 52px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:52px;}
+.footer-brand .footer-logo{font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;color:white;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+.footer-logo .flm{width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,var(--violet),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:800;color:white;}
+.footer-brand p{font-size:0.82rem;color:var(--muted2);line-height:1.75;max-width:270px;margin-bottom:24px;}
+.footer-socials{display:flex;gap:10px;}
+.fs-link{
+  width:36px;height:36px;border-radius:8px;
+  background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  text-decoration:none;transition:all 0.2s;
+}
+.fs-link svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:1.8;}
+.fs-link:hover{border-color:var(--cyan);background:rgba(99,210,255,0.06);}
+.fs-link:hover svg{stroke:var(--cyan);}
+.footer-col h5{font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.footer-col ul{list-style:none;}
+.footer-col li{margin-bottom:10px;}
+.footer-col a{font-size:0.82rem;color:var(--muted2);text-decoration:none;transition:color 0.2s;display:flex;align-items:center;gap:8px;}
+.footer-col a::before{content:'→';font-size:0.7rem;color:var(--violet);opacity:0.5;}
+.footer-col a:hover{color:var(--cyan);}
+.footer-bottom{
+  border-top:1px solid var(--border);
+  max-width:1280px;margin:0 auto;
+  padding:22px 72px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+.footer-bottom p{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted2);}
+.footer-bottom span{color:var(--cyan);}
+
+/* ── SCROLL TOP ── */
+.scroll-top{
+  position:fixed;bottom:32px;right:32px;
+  width:46px;height:46px;
+  background:linear-gradient(135deg,var(--violet),var(--cyan));
+  border:none;cursor:none;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  z-index:200;opacity:0;pointer-events:none;transition:all 0.3s;
+}
+.scroll-top.visible{opacity:1;pointer-events:all;}
+.scroll-top svg{width:20px;height:20px;stroke:white;fill:none;stroke-width:2.5;}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{opacity:0;transform:translateY(24px);transition:opacity 0.65s ease,transform 0.65s ease;}
+.fade-up.visible{opacity:1;transform:translateY(0);}
+.fade-up-d1{transition-delay:0.1s;}
+.fade-up-d2{transition-delay:0.2s;}
+.fade-up-d3{transition-delay:0.3s;}
+.hero-content{animation:fadeUp 0.9s ease both;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){
+  .hero-tech-card{display:none;}
+  .services-grid{grid-template-columns:repeat(2,1fr);}
+  .products-grid{grid-template-columns:1fr;}
+  .prod-card.large{grid-column:unset;grid-template-columns:1fr;}
+}
+@media(max-width:768px){
+  nav{padding:0 24px;}
+  .nav-links{display:none;}
+  .hero-content{padding:0 24px;}
+  .stats-ribbon{flex-direction:column;padding:0 24px;}
+  .section-wrap,.why-inner,.contact-inner,.products-inner,.process-wrap{padding:0 24px;}
+  .footer-top{grid-template-columns:1fr;gap:36px;padding:40px 24px;}
+  .footer-bottom{padding:20px 24px;}
+  .topbar{padding:8px 24px;}
+  .services-grid{grid-template-columns:1fr;}
+  .test-grid{grid-template-columns:1fr;}
+  .why-inner{grid-template-columns:1fr;}
+  .contact-inner{grid-template-columns:1fr;}
+  .process-timeline{grid-template-columns:1fr 1fr;}
+  .why-cards{grid-template-columns:1fr;}
+  .cta-band{padding:60px 24px;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="grid-overlay"></div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-dot"></div>
+    <span>All systems operational</span>
+    <span style="margin:0 12px;opacity:0.3">|</span>
+    <a href="tel:+17322657288">+1-732-265-7288</a>
+    <span style="margin:0 12px;opacity:0.3">|</span>
+    <a href="mailto:info@clouddatainc.com">info@clouddatainc.com</a>
+  </div>
+  <div class="topbar-right" style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:rgba(240,244,255,0.3);">
+    <span>Santa Clara, CA 95054</span>
+    <span style="color:rgba(99,210,255,0.5)">// Mon–Fri 9AM–6PM PST</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-mark">CD</div>
+    Cloud<span>Data</span>&nbsp;Inc
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li>
+      <a href="#products">Products ▾</a>
+      <div class="dropdown">
+        <a href="#">AI SaaS Platform</a>
+        <a href="#">AI Agents & Automation</a>
+        <a href="#">Web & Mobile Apps</a>
+        <a href="#">Cloud Engineering</a>
+        <a href="#">Big Data & Analytics</a>
+        <a href="#">Generative AI</a>
+      </div>
+    </li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#testimonials">Clients</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#contact" class="nav-cta">Start a Project →</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-mesh"></div>
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge"><div class="badge-dot"></div>Now Offering AI Agent Development</div>
+    <h1>
+      <span class="line1">We Build</span>
+      <span class="line2">AI Products</span>
+      <span class="line3">That Ship &amp; Scale.</span>
+    </h1>
+    <p class="hero-sub">From intelligent SaaS platforms and autonomous AI agents to enterprise web apps and cloud infrastructure — CloudData turns ambitious ideas into production-grade digital products.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-gradient">Start Your Project →</a>
+      <a href="#products" class="btn-ghost">View Our Work</a>
+    </div>
+    <div class="hero-stack">
+      <span class="stack-label">Built with //</span>
+      <div class="stack-icons">
+        <div class="stack-icon">GPT</div>
+        <div class="stack-icon">AWS</div>
+        <div class="stack-icon">GCP</div>
+        <div class="stack-icon">K8s</div>
+        <div class="stack-icon">PY</div>
+        <div class="stack-icon">TS</div>
+        <div class="stack-icon">RN</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Tech Card -->
+  <div class="hero-tech-card">
+    <div class="tc-header">
+      <div class="tc-dots">
+        <div class="tc-dot" style="background:#FF5F57"></div>
+        <div class="tc-dot" style="background:#FEBC2E"></div>
+        <div class="tc-dot" style="background:#28C840"></div>
+      </div>
+      <div class="tc-title">ai_performance_dashboard.tsx</div>
+    </div>
+    <div class="tc-metric">
+      <div class="tc-metric-label">Model Inference Latency</div>
+      <div class="tc-metric-val">24ms</div>
+      <div class="tc-bar"><div class="tc-bar-fill" style="--w:82%;background:linear-gradient(90deg,var(--cyan),var(--violet));"></div></div>
+    </div>
+    <div class="tc-metric">
+      <div class="tc-metric-label">Agent Task Completion</div>
+      <div class="tc-metric-val">98.4%</div>
+      <div class="tc-bar"><div class="tc-bar-fill" style="--w:98%;background:linear-gradient(90deg,var(--green),var(--cyan));"></div></div>
+    </div>
+    <div class="tc-metric">
+      <div class="tc-metric-label">Deployments This Month</div>
+      <div class="tc-metric-val">47</div>
+      <div class="tc-bar"><div class="tc-bar-fill" style="--w:65%;background:linear-gradient(90deg,var(--violet),var(--violet2));"></div></div>
+    </div>
+    <div class="tc-tags">
+      <div class="tc-tag">GPT-4o</div>
+      <div class="tc-tag">Claude 3.5</div>
+      <div class="tc-tag">LangChain</div>
+      <div class="tc-tag">Pinecone</div>
+      <div class="tc-tag">AWS Bedrock</div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS RIBBON -->
+<div class="stats-ribbon">
+  <div class="sr-stat">
+    <div class="sr-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+    <div><div class="sr-num">432+</div><div class="sr-label">Projects Shipped</div></div>
+  </div>
+  <div class="sr-stat">
+    <div class="sr-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+    <div><div class="sr-num">12+</div><div class="sr-label">Years in Business</div></div>
+  </div>
+  <div class="sr-stat">
+    <div class="sr-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8z"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+    <div><div class="sr-num">80+</div><div class="sr-label">Satisfied Clients</div></div>
+  </div>
+  <div class="sr-stat">
+    <div class="sr-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+    <div><div class="sr-num">15+</div><div class="sr-label">Industry Awards</div></div>
+  </div>
+  <div class="sr-stat">
+    <div class="sr-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+    <div><div class="sr-num">99.9%</div><div class="sr-label">Uptime SLA</div></div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services" class="services-section">
+  <div class="section-wrap">
+    <div class="services-head fade-up">
+      <div>
+        <div class="sec-eyebrow">Services</div>
+        <h2>End-to-End <em>Digital Product</em><br>Engineering</h2>
+      </div>
+      <a href="#contact" class="btn-gradient">Discuss Requirements →</a>
+    </div>
+    <div class="services-grid fade-up">
+
+      <div class="svc-card featured">
+        <div class="svc-num">01</div>
+        <div class="svc-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+        <h3>AI SaaS Development</h3>
+        <p>Full-stack AI-powered SaaS platforms built for scale — from LLM integrations and RAG pipelines to multi-tenant architectures and subscription billing.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">LLM Integration</span>
+          <span class="svc-tag">RAG</span>
+          <span class="svc-tag">Vector DBs</span>
+          <span class="svc-tag">Multi-tenant</span>
+        </div>
+      </div>
+
+      <div class="svc-card">
+        <div class="svc-num">02</div>
+        <div class="svc-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/><path d="M15.54 8.46a5 5 0 010 7.07M8.46 8.46a5 5 0 000 7.07"/></svg></div>
+        <h3>AI Agents & Automation</h3>
+        <p>Autonomous agents that reason, plan, and execute. We build multi-agent systems, tool-using LLMs, and workflow automation that replaces manual processes.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">LangGraph</span>
+          <span class="svc-tag">AutoGen</span>
+          <span class="svc-tag">CrewAI</span>
+          <span class="svc-tag">MCP</span>
+        </div>
+      </div>
+
+      <div class="svc-card">
+        <div class="svc-num">03</div>
+        <div class="svc-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <h3>Web App Development</h3>
+        <p>Pixel-perfect, performant web applications built with modern stacks — React, Next.js, TypeScript — engineered for speed, SEO, and conversion.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Next.js</span>
+          <span class="svc-tag">React</span>
+          <span class="svc-tag">TypeScript</span>
+          <span class="svc-tag">Node.js</span>
+        </div>
+      </div>
+
+      <div class="svc-card">
+        <div class="svc-num">04</div>
+        <div class="svc-icon"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+        <h3>Mobile App Development</h3>
+        <p>Cross-platform mobile apps for iOS and Android — React Native and Flutter — with AI-powered features, offline capability, and native performance.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">React Native</span>
+          <span class="svc-tag">Flutter</span>
+          <span class="svc-tag">iOS</span>
+          <span class="svc-tag">Android</span>
+        </div>
+      </div>
+
+      <div class="svc-card">
+        <div class="svc-num">05</div>
+        <div class="svc-icon"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+        <h3>Cloud Engineering</h3>
+        <p>Architecting resilient, cost-optimised cloud infrastructure on AWS, GCP, and Azure — microservices, Kubernetes, CI/CD, and serverless at enterprise scale.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">AWS</span>
+          <span class="svc-tag">GCP</span>
+          <span class="svc-tag">Kubernetes</span>
+          <span class="svc-tag">Terraform</span>
+        </div>
+      </div>
+
+      <div class="svc-card">
+        <div class="svc-num">06</div>
+        <div class="svc-icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+        <h3>Data Engineering & BI</h3>
+        <p>Pipelines, warehouses, dashboards. We build the entire modern data stack — ingestion to insight — using Snowflake, dbt, Spark, and real-time streaming.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Snowflake</span>
+          <span class="svc-tag">dbt</span>
+          <span class="svc-tag">Spark</span>
+          <span class="svc-tag">Kafka</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS SHOWCASE -->
+<section id="products" class="products-section">
+  <div class="products-inner">
+    <div class="products-head fade-up">
+      <div class="sec-eyebrow" style="justify-content:center;">What We Build</div>
+      <h2>Products That Push<br>the <em>Frontier of AI</em></h2>
+      <p>Deep-dive into the kinds of intelligent products we engineer for startups, scale-ups, and Fortune 500 enterprises.</p>
+    </div>
+    <div class="products-grid">
+
+      <!-- AI SaaS -->
+      <div class="prod-card large fade-up">
+        <div class="prod-glow"></div>
+        <div>
+          <div class="prod-eyebrow">AI SaaS Platform</div>
+          <h3>Intelligent Software as a Service</h3>
+          <p>We build AI-first SaaS products that go beyond feature parity — products with embedded intelligence, personalization engines, and autonomous workflows baked in from day one.</p>
+          <ul class="prod-features">
+            <li>LLM-powered features with GPT-4o, Claude, Gemini</li>
+            <li>Retrieval-Augmented Generation (RAG) pipelines</li>
+            <li>Multi-tenant architecture with role-based access</li>
+            <li>Stripe billing, usage metering &amp; subscription tiers</li>
+            <li>Real-time analytics and user behaviour insights</li>
+          </ul>
+          <a href="#contact" class="btn-gradient">Build Your SaaS →</a>
+        </div>
+        <div class="prod-visual">
+          <div class="pv-line"><span class="cm">// AI SaaS Pipeline — CloudData</span></div>
+          <div class="pv-line"><span class="kw">import</span> { <span class="fn">RAGEngine</span>, <span class="fn">LLMRouter</span> } <span class="kw">from</span> <span class="str">'@clouddata/ai-core'</span>;</div>
+          <div class="pv-line">&nbsp;</div>
+          <div class="pv-line"><span class="kw">const</span> <span class="fn">agent</span> = <span class="kw">new</span> <span class="fn">RAGEngine</span>({</div>
+          <div class="pv-line">&nbsp;&nbsp;model: <span class="str">'gpt-4o'</span>,</div>
+          <div class="pv-line">&nbsp;&nbsp;vectorStore: <span class="str">'pinecone'</span>,</div>
+          <div class="pv-line">&nbsp;&nbsp;memory: <span class="str">'redis'</span>,</div>
+          <div class="pv-line">&nbsp;&nbsp;streaming: <span class="kw">true</span>,</div>
+          <div class="pv-line">});</div>
+          <div class="pv-line">&nbsp;</div>
+          <div class="pv-line"><span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">agent</span>.<span class="fn">run</span>(</div>
+          <div class="pv-line">&nbsp;&nbsp;userQuery, tenantContext</div>
+          <div class="pv-line">); <span class="pv-cursor"></span></div>
+        </div>
+      </div>
+
+      <!-- AI Agents -->
+      <div class="prod-card fade-up fade-up-d1">
+        <div class="prod-glow"></div>
+        <div class="prod-eyebrow">AI Agents</div>
+        <h3>Autonomous Agent Systems</h3>
+        <p>Multi-step agents that browse, code, email, research, and decide — so your team focuses on what humans do best.</p>
+        <ul class="prod-features">
+          <li>Tool-calling &amp; function execution agents</li>
+          <li>Multi-agent orchestration (CrewAI, LangGraph)</li>
+          <li>Browser &amp; API automation</li>
+          <li>Human-in-the-loop escalation</li>
+        </ul>
+        <!-- Agent Dashboard -->
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:24px;">
+          <div class="ad-header">
+            <div class="ad-title">agent_orchestrator.live</div>
+            <div class="ad-status">3 agents active</div>
+          </div>
+          <div class="ad-body">
+            <div class="agent-row">
+              <div class="agent-av" style="background:rgba(123,94,255,0.15);color:var(--violet2);">R1</div>
+              <div class="agent-info">
+                <div class="agent-name">Research Agent</div>
+                <div class="agent-task">scraping market data... 74%</div>
+              </div>
+              <div class="agent-badge" style="background:rgba(0,229,160,0.1);color:var(--green);border:1px solid rgba(0,229,160,0.2);">Running</div>
+            </div>
+            <div class="agent-row">
+              <div class="agent-av" style="background:rgba(99,210,255,0.12);color:var(--cyan);">W1</div>
+              <div class="agent-info">
+                <div class="agent-name">Writer Agent</div>
+                <div class="agent-task">drafting report sections</div>
+              </div>
+              <div class="agent-badge" style="background:rgba(99,210,255,0.1);color:var(--cyan);border:1px solid rgba(99,210,255,0.2);">Running</div>
+            </div>
+            <div class="agent-row">
+              <div class="agent-av" style="background:rgba(254,188,46,0.12);color:#FEBC2E;">QA</div>
+              <div class="agent-info">
+                <div class="agent-name">QA Validator</div>
+                <div class="agent-task">waiting for upstream</div>
+              </div>
+              <div class="agent-badge" style="background:rgba(254,188,46,0.1);color:#FEBC2E;border:1px solid rgba(254,188,46,0.2);">Queued</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Web & Mobile -->
+      <div class="prod-card fade-up fade-up-d2">
+        <div class="prod-glow"></div>
+        <div class="prod-eyebrow">Web & Mobile</div>
+        <h3>Product-Grade Applications</h3>
+        <p>Full-stack web and mobile apps built for scale, performance, and retention — designed to convert and engineered to last.</p>
+        <ul class="prod-features">
+          <li>Next.js / React web applications</li>
+          <li>React Native &amp; Flutter mobile</li>
+          <li>Real-time features with WebSockets</li>
+          <li>Accessible, performance-optimised UIs</li>
+        </ul>
+        <div class="tc-tags" style="margin-top:28px;">
+          <div class="tc-tag" style="color:var(--cyan);border-color:rgba(99,210,255,0.25);background:rgba(99,210,255,0.06);">Next.js 15</div>
+          <div class="tc-tag" style="color:var(--cyan);border-color:rgba(99,210,255,0.25);background:rgba(99,210,255,0.06);">React 19</div>
+          <div class="tc-tag" style="color:var(--cyan);border-color:rgba(99,210,255,0.25);background:rgba(99,210,255,0.06);">TypeScript</div>
+          <div class="tc-tag" style="color:var(--cyan);border-color:rgba(99,210,255,0.25);background:rgba(99,210,255,0.06);">GraphQL</div>
+          <div class="tc-tag" style="color:var(--cyan);border-color:rgba(99,210,255,0.25);background:rgba(99,210,255,0.06);">tRPC</div>
+          <div class="tc-tag" style="color:var(--cyan);border-color:rgba(99,210,255,0.25);background:rgba(99,210,255,0.06);">Prisma</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process-section">
+  <div class="process-wrap">
+    <div class="process-head fade-up">
+      <div class="sec-eyebrow" style="justify-content:center;">Our Process</div>
+      <h2>From Concept to<br><em>Production</em> in Weeks</h2>
+    </div>
+    <div class="process-timeline fade-up">
+      <div class="pt-step">
+        <div class="pt-num">01</div>
+        <h4>Discovery</h4>
+        <p>Deep-dive into your product goals, users, and technical constraints. We align on scope and feasibility.</p>
+      </div>
+      <div class="pt-step">
+        <div class="pt-num">02</div>
+        <h4>Architecture</h4>
+        <p>We design the technical blueprint — system design, AI model selection, data flows, and infrastructure.</p>
+      </div>
+      <div class="pt-step">
+        <div class="pt-num">03</div>
+        <h4>Sprint Build</h4>
+        <p>Two-week agile sprints with daily standups, demos every Friday, and continuous deployment.</p>
+      </div>
+      <div class="pt-step">
+        <div class="pt-num">04</div>
+        <h4>QA & Launch</h4>
+        <p>Automated testing, security audits, load testing, and a zero-downtime production deployment.</p>
+      </div>
+      <div class="pt-step">
+        <div class="pt-num">05</div>
+        <h4>Scale & Evolve</h4>
+        <p>Post-launch monitoring, model fine-tuning, feature iteration, and ongoing engineering support.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY CLOUDDATA -->
+<section id="why" class="why-section">
+  <div class="why-inner">
+    <div class="why-left fade-up">
+      <div class="sec-eyebrow">Why CloudData</div>
+      <h2>The Engineering Partner<br>You <em>Actually</em> Need</h2>
+      <p>We're not a body shop. We're a product-minded engineering team that thinks like founders — obsessed with outcomes, not outputs. Every line of code we ship moves your business forward.</p>
+      <a href="#contact" class="btn-gradient">Talk to Our Team →</a>
+    </div>
+    <div class="fade-up fade-up-d1">
+      <div class="why-cards" style="margin-bottom:24px;">
+        <div class="why-card">
+          <div class="wc-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          <h4>AI-First Mindset</h4>
+          <p>We don't bolt AI on — we architect products around it from the ground up.</p>
+        </div>
+        <div class="why-card">
+          <div class="wc-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+          <h4>Rapid Delivery</h4>
+          <p>MVPs in 4–8 weeks. Production systems in under 3 months.</p>
+        </div>
+        <div class="why-card">
+          <div class="wc-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h4>Enterprise Security</h4>
+          <p>SOC 2 aligned practices, OWASP compliance, and data privacy by design.</p>
+        </div>
+        <div class="why-card">
+          <div class="wc-icon"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <h4>Built to Scale</h4>
+          <p>Architecture designed for 10x growth without rewrites. Proven at enterprise scale.</p>
+        </div>
+      </div>
+      <div class="tech-stack-grid">
+        <div class="ts-group">
+          <div class="ts-label">AI / ML Stack</div>
+          <div class="ts-items">
+            <span class="ts-item">OpenAI</span><span class="ts-item">Anthropic</span><span class="ts-item">LangChain</span><span class="ts-item">LlamaIndex</span><span class="ts-item">Pinecone</span><span class="ts-item">Weaviate</span><span class="ts-item">HuggingFace</span>
+          </div>
+        </div>
+        <div class="ts-group">
+          <div class="ts-label">Cloud & Infrastructure</div>
+          <div class="ts-items">
+            <span class="ts-item">AWS</span><span class="ts-item">GCP</span><span class="ts-item">Azure</span><span class="ts-item">Kubernetes</span><span class="ts-item">Terraform</span><span class="ts-item">Docker</span><span class="ts-item">Vercel</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" class="testimonials">
+  <div class="test-wrap">
+    <div class="test-head fade-up">
+      <div class="sec-eyebrow">Client Stories</div>
+      <h2>Trusted by <em>Builders</em><br>Who Ship</h2>
+    </div>
+    <div class="test-grid">
+      <div class="test-card fade-up">
+        <div class="stars">★★★★★</div>
+        <div class="test-quote">"</div>
+        <blockquote>Working with CloudData has been an absolute pleasure. Their team's professionalism and dedication to delivering top-notch AI solutions truly exceeded our expectations. Our product launched on time and scaled beyond what we imagined.</blockquote>
+        <div class="test-reviewer">
+          <div class="test-av">B</div>
+          <div><div class="test-name">Bikas Biswas</div><div class="test-role">Founder, AI SaaS Platform</div></div>
+        </div>
+      </div>
+      <div class="test-card fade-up fade-up-d1">
+        <div class="stars">★★★★★</div>
+        <div class="test-quote">"</div>
+        <blockquote>CloudData's cloud engineering expertise is exceptional. They rebuilt our entire data infrastructure and cut our AWS costs by 40% while tripling throughput. Remarkable team that thinks beyond the ticket.</blockquote>
+        <div class="test-reviewer">
+          <div class="test-av">O</div>
+          <div><div class="test-name">Ornob Mathew</div><div class="test-role">CTO, FinTech Scale-up</div></div>
+        </div>
+      </div>
+      <div class="test-card fade-up fade-up-d2">
+        <div class="stars">★★★★★</div>
+        <div class="test-quote">"</div>
+        <blockquote>I was amazed by their AI agent system — it replaced 3 full-time roles with one autonomous pipeline. CloudData's technical depth and product thinking are rare in a development partner. Truly world-class.</blockquote>
+        <div class="test-reviewer">
+          <div class="test-av">L</div>
+          <div><div class="test-name">Lucia Macron</div><div class="test-role">VP Operations, Enterprise SaaS</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<div class="cta-band">
+  <h2>Ready to Build Something<br><em>Extraordinary?</em></h2>
+  <p>Tell us about your product idea — we'll respond within 24 hours with a technical assessment and roadmap.</p>
+  <div class="cta-band-actions">
+    <a href="#contact" class="btn-gradient">Start a Project →</a>
+    <a href="mailto:info@clouddatainc.com" class="btn-ghost">Email Us Directly</a>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<section id="contact" class="contact-section">
+  <div class="contact-inner">
+    <div class="fade-up">
+      <div class="sec-eyebrow">Get in Touch</div>
+      <div class="contact-left">
+        <h2>Let's Build Your<br><em>Next Product</em> Together</h2>
+        <p>Whether you have a fully specced brief or just an idea on a napkin — we'll help you shape it into a product that ships, scales, and succeeds.</p>
+      </div>
+      <div class="contact-items">
+        <div class="ci">
+          <div class="ci-ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14v2.92z"/></svg></div>
+          <div><div class="ci-lbl">Phone</div><div class="ci-val"><a href="tel:+17322657288">+1-732-265-7288</a></div></div>
+        </div>
+        <div class="ci">
+          <div class="ci-ico"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+          <div><div class="ci-lbl">Email</div><div class="ci-val"><a href="mailto:info@clouddatainc.com">info@clouddatainc.com</a><br><a href="mailto:hr@clouddatainc.com">hr@clouddatainc.com</a></div></div>
+        </div>
+        <div class="ci">
+          <div class="ci-ico"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div><div class="ci-lbl">HQ Address</div><div class="ci-val">3218 Scott Blvd, Santa Clara<br>CA 95054, United States</div></div>
+        </div>
+        <div class="ci">
+          <div class="ci-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div><div class="ci-lbl">Response Time</div><div class="ci-val">Within 24 hours on weekdays<br>Mon–Fri 9AM–6PM PST</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-form fade-up fade-up-d1">
+      <h3>Start a Conversation</h3>
+      <div class="sub">Tell us about your project — no commitment required.</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" placeholder="Alex">
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" placeholder="Chen">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Work Email</label>
+        <input type="email" placeholder="alex@company.com">
+      </div>
+      <div class="form-group">
+        <label>Company</label>
+        <input type="text" placeholder="Your Company Inc.">
+      </div>
+      <div class="form-group">
+        <label>What are you building?</label>
+        <select>
+          <option value="" disabled selected>Select a service</option>
+          <option>AI SaaS Platform</option>
+          <option>AI Agents & Automation</option>
+          <option>Web Application</option>
+          <option>Mobile App (iOS/Android)</option>
+          <option>Cloud Engineering</option>
+          <option>Data Engineering & BI</option>
+          <option>Generative AI Integration</option>
+          <option>Resource Augmentation</option>
+          <option>Other / Not sure yet</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Project Brief</label>
+        <textarea placeholder="Describe your idea, goals, timeline, and any technical context..."></textarea>
+      </div>
+      <button class="form-submit" id="submitBtn">Send Project Brief →</button>
+      <div class="form-disclaimer">We'll review your brief and respond within 24 hours with a technical assessment.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo"><div class="flm">CD</div>CloudData Inc</div>
+      <p>Product-centric AI engineering. We build intelligent SaaS, autonomous agents, and scalable cloud products for ambitious companies worldwide.</p>
+      <div class="footer-socials">
+        <a href="https://www.facebook.com/CloudDataincorp/" class="fs-link" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/company/13195361" class="fs-link" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+        <a href="mailto:info@clouddatainc.com" class="fs-link">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>Services</h5>
+      <ul>
+        <li><a href="#">AI SaaS Development</a></li>
+        <li><a href="#">AI Agents</a></li>
+        <li><a href="#">Web Apps</a></li>
+        <li><a href="#">Mobile Apps</a></li>
+        <li><a href="#">Cloud Engineering</a></li>
+        <li><a href="#">Data & BI</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Company</h5>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Our Team</a></li>
+        <li><a href="#">Case Studies</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Resources</h5>
+      <ul>
+        <li><a href="#">Documentation</a></li>
+        <li><a href="#">AI Playbook</a></li>
+        <li><a href="#">Tech Stack</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 <span>CloudData Inc</span> — All Rights Reserved. Santa Clara, CA.</p>
+    <p style="font-family:'JetBrains Mono',monospace;">Built with <span>// AI</span> · Cloud · Code</p>
+  </div>
+</footer>
+
+<!-- Scroll Top -->
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+</button>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);}
+animRing();
+
+// Intersection observer
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting) setTimeout(()=>e.target.classList.add('visible'),i*90);
+  });
+},{threshold:0.08});
+document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
+
+// Scroll top button
+const stBtn=document.getElementById('scrollTop');
+window.addEventListener('scroll',()=>stBtn.classList.toggle('visible',scrollY>500));
+
+// Smooth anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+});
+
+// Form submit
+document.getElementById('submitBtn').addEventListener('click',function(){
+  this.textContent='✓ Received! We\'ll respond within 24 hours.';
+  this.style.background='linear-gradient(135deg,#006644,#00A86B)';
+});
+
+// Animate bar fills on load
+window.addEventListener('load',()=>{
+  document.querySelectorAll('.tc-bar-fill').forEach(b=>{b.style.width=b.style.getPropertyValue('--w');});
+});
+</script>
+</body>
+</html>
